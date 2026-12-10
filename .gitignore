@@ -10,3 +10,6 @@ data/*
 !data/.gitkeep
 
 
+
+.vercel
+.env*

@@ -3,6 +3,7 @@ venv/
 __pycache__/
 *.pyc
 .env
+.env*
 .git/
 chroma_db/
 rag_state.db
