@@ -10,10 +10,10 @@ from pathlib import Path
 import re
 from typing import Any
 
-from langchain_community.document_loaders import PyPDFLoader, TextLoader
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import PromptTemplate
 from langchain_google_genai import ChatGoogleGenerativeAI
+from pypdf import PdfReader
 
 from config import DATA_PATH, GEMINI_API_KEY, LLM_MODEL
 from telemetry import (
@@ -79,16 +79,14 @@ def extract_file_pages(path: Path) -> list[dict[str, Any]]:
     """Load a .pdf, .txt, or .md file into normalized 1-based page entries."""
     ext = path.suffix.lower()
     if ext == ".pdf":
-        docs = PyPDFLoader(str(path)).load()
+        reader = PdfReader(str(path))
         pages = []
-        for idx, d in enumerate(docs, start=1):
-            pnum = d.metadata.get("page")
-            page_no = (pnum + 1) if isinstance(pnum, int) else idx
-            pages.append({"page": page_no, "text": (d.page_content or "").strip()})
+        for idx, page in enumerate(reader.pages, start=1):
+            text = (page.extract_text() or "").strip()
+            pages.append({"page": idx, "text": text})
         return pages
 
-    docs = TextLoader(str(path), encoding="utf-8").load()
-    full_text = "\n\n".join(d.page_content or "" for d in docs).strip()
+    full_text = path.read_text(encoding="utf-8", errors="replace").strip()
     return [{"page": 1, "text": full_text}]
 
 

@@ -7,7 +7,7 @@ from langchain_core.output_parsers import StrOutputParser
 from state import GraphState
 from document_store import get_retriever
 from knowledge_graph import query_graph_facts
-from config import GEMINI_API_KEY, LLM_MODEL, MAX_RETRIES
+from config import GEMINI_API_KEY, LLM_MODEL, MAX_RETRIES, RATE_LIMIT_DELAY
 from prompts import (
     GENERATE_PROMPT,
     DOC_GRADER_PROMPT,
@@ -81,7 +81,7 @@ def grade_documents(state: GraphState):
     )
 
     doc_grader = DOC_GRADER_PROMPT | _get_llm() | StrOutputParser()
-    time.sleep(2)
+    time.sleep(RATE_LIMIT_DELAY)
     response = doc_grader.invoke({"documents": docs_str, "question": question})
     indices = _parse_relevant_indices(response, len(documents))
     filtered_docs = [documents[i - 1] for i in indices]
@@ -111,8 +111,8 @@ def generate(state: GraphState):
         context_str += f"Document [{idx+1}] (Source: {source}, Page: {page}, Chunk Start: {start_index}):\n{doc.page_content}\n\n"
         
     rag_chain = GENERATE_PROMPT | _get_llm() | StrOutputParser()
-    
-    time.sleep(2) # Respect free tier rate limits
+
+    time.sleep(RATE_LIMIT_DELAY) # Respect free tier rate limits
     generation = rag_chain.invoke({"context": context_str, "question": question})
     logger.info("Generated answer.")
     
@@ -137,7 +137,7 @@ def grade_answer(state: GraphState):
     
     # Check groundedness
     hallucination_chain = HALLUCINATION_GRADER_PROMPT | _get_llm() | StrOutputParser()
-    time.sleep(2)
+    time.sleep(RATE_LIMIT_DELAY)
     score = hallucination_chain.invoke({"documents": docs_str, "generation": generation})
     is_grounded = _is_yes(score)
     
@@ -145,7 +145,7 @@ def grade_answer(state: GraphState):
         logger.info("GRADE: Generation is grounded in documents.")
         # Check if answers question
         answer_chain = ANSWER_GRADER_PROMPT | _get_llm() | StrOutputParser()
-        time.sleep(2)
+        time.sleep(RATE_LIMIT_DELAY)
         score = answer_chain.invoke({"question": question, "generation": generation})
         answers_question = _is_yes(score)
         
@@ -169,7 +169,7 @@ def rewrite_query(state: GraphState):
     
     # Rewrite question
     rewrite_chain = REWRITE_QUERY_PROMPT | _get_llm() | StrOutputParser()
-    time.sleep(2)
+    time.sleep(RATE_LIMIT_DELAY)
     better_question = rewrite_chain.invoke({"question": question})
     
     logger.info(f"Old Question: {question}")

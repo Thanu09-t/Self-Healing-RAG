@@ -23,7 +23,6 @@ from config import (
     CHUNK_OVERLAP,
     CHUNK_SIZE,
     DATA_PATH,
-    EMBEDDING_MODEL,
     GEMINI_API_KEY,
     LLM_MODEL,
     MAX_RETRIES,
@@ -33,6 +32,7 @@ from config import (
 from document_store import (
     count_chunks,
     get_chunks_for_document,
+    get_embedding_model_name,
     ingest_documents,
     is_embeddings_loaded,
 )
@@ -150,7 +150,7 @@ def status():
     return {
         "api_key_configured": bool(GEMINI_API_KEY),
         "model": LLM_MODEL,
-        "embedding_model": EMBEDDING_MODEL,
+        "embedding_model": get_embedding_model_name(),
         "retrieval_mode": "hybrid",
         "documents": len(docs),
         "chunks": count_chunks(),
@@ -276,7 +276,7 @@ def metrics():
     summary["health"] = {
         "api_key_configured": bool(GEMINI_API_KEY),
         "llm_model": LLM_MODEL,
-        "embedding_model": EMBEDDING_MODEL,
+        "embedding_model": get_embedding_model_name(),
         "embeddings_loaded": is_embeddings_loaded(),
         "retrieval_mode": "Hybrid (Dense Vector + BM25 RRF)",
         "documents": len(docs),

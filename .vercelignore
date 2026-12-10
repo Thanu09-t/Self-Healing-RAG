@@ -1,0 +1,12 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.env
+.git/
+chroma_db/
+rag_state.db
+knowledge_graph.json
+data/*
+!data/.gitkeep
+requirements-local.txt
